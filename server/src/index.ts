@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { pool } from "./db/pool";
+import itemRoutes from "./routes/items.route";
 dotenv.config();
 
 const app = express();
@@ -14,19 +14,8 @@ app.get("/api/health", (req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
-async function testDatabase() {
-  try {
-    const result = await pool.query("SELECT * FROM worker_types");
+app.use("/api/items", itemRoutes);
 
-    console.table(result.rows);
-  } catch (error) {
-    console.error("Database connection failed:", error);
-  } finally {
-    await pool.end();
-  }
-}
-
-testDatabase();
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
